@@ -1,0 +1,232 @@
+﻿{
+  "name": "Automated AI Usage & ROI Analytics System",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "ZvuKcq5Rz2jdtRq9T0BIQ"
+  },
+  "author": "Scribble & Doddle",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-schedule",
+    "@activepieces/piece-postgres",
+    "@activepieces/piece-gmail"
+  ],
+  "flows": [
+    {
+      "displayName": "Automated AI Usage & ROI Analytics System",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "Every Week",
+        "nextAction": {
+          "name": "step_1",
+          "skip": false,
+          "type": "PIECE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "args": [],
+              "auth": "{{connections['b4C4qzv8wH116wVwU30Ho']}}",
+              "query": "SELECT *\nFROM public.vw_team_roi;",
+              "query_timeout": 30000,
+              "connection_timeout_ms": 30000
+            },
+            "pieceName": "@activepieces/piece-postgres",
+            "actionName": "run-query",
+            "sampleData": {},
+            "pieceVersion": "0.7.2",
+            "propertySettings": {
+              "args": {
+                "type": "MANUAL"
+              },
+              "query": {
+                "type": "MANUAL"
+              },
+              "markdown": {
+                "type": "MANUAL"
+              },
+              "query_timeout": {
+                "type": "MANUAL"
+              },
+              "application_name": {
+                "type": "MANUAL"
+              },
+              "connection_timeout_ms": {
+                "type": "MANUAL"
+              }
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "skip": false,
+            "type": "CODE",
+            "valid": true,
+            "settings": {
+              "input": {
+                "rows": "{{step_1['output']}}"
+              },
+              "useDeno": true,
+              "sampleData": {},
+              "sourceCode": {
+                "code": "export const code = async (inputs) => {\n  const rows = inputs.rows;\n\n  const total = (key) =>\n    rows.reduce((sum, row) => sum + Number(row[key] || 0), 0);\n\n  const bestROI = [...rows].sort(\n    (a, b) => Number(b.roi_percentage) - Number(a.roi_percentage)\n  )[0];\n\n  return {\n    teams_analysed: rows.length,\n    total_completed_tasks: total(\"completed_tasks\"),\n    total_ai_cost_usd: Number(total(\"total_ai_cost_usd\").toFixed(2)),\n    total_hours_saved: Number(total(\"total_hours_saved\").toFixed(2)),\n    total_business_benefit_usd: Number(total(\"total_benefit_usd\").toFixed(2)),\n    highest_roi_team: bestROI.team_name,\n    highest_roi_percentage: Number(bestROI.roi_percentage)\n  };\n};",
+                "packageJson": "{}"
+              },
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "skip": false,
+              "type": "CODE",
+              "valid": true,
+              "settings": {
+                "input": {
+                  "data": "{{step_2['output']}}"
+                },
+                "useDeno": true,
+                "sampleData": {},
+                "sourceCode": {
+                  "code": "export const code = async (inputs) => {\n  const data = inputs.data;\n\n  return {\n    report_title: \"AI Usage & ROI - Weekly Analytics Report\",\n    summary: `Teams Analysed: ${data.teams_analysed}\nCompleted Tasks: ${data.total_completed_tasks}\nTotal AI Cost: $${data.total_ai_cost_usd}\nTotal Hours Saved: ${data.total_hours_saved}\nTotal Business Benefit: $${data.total_business_benefit_usd}\nHighest ROI Team: ${data.highest_roi_team}\nHighest ROI: ${data.highest_roi_percentage}%`\n  };\n};",
+                  "packageJson": "{}"
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "skip": false,
+                "type": "PIECE",
+                "valid": true,
+                "settings": {
+                  "input": {
+                    "cc": [],
+                    "bcc": [],
+                    "auth": "{{connections['QtliDYgFLKdlgEy7Tu3cB']}}",
+                    "body": "Hello,\nPlease find below the latest AI Usage & ROI Analytics Report.\nWeekly Performance Summary\n{{step_3['output']['summary']}}",
+                    "draft": false,
+                    "subject": "Weekly AI Usage & ROI Analytics Report",
+                    "receiver": [
+                      "dikshadayal2121@gmail.com"
+                    ],
+                    "reply_to": [],
+                    "body_type": "plain_text",
+                    "attachments": []
+                  },
+                  "pieceName": "@activepieces/piece-gmail",
+                  "actionName": "send_email",
+                  "sampleData": {},
+                  "pieceVersion": "0.19.1",
+                  "propertySettings": {
+                    "cc": {
+                      "type": "MANUAL"
+                    },
+                    "bcc": {
+                      "type": "MANUAL"
+                    },
+                    "body": {
+                      "type": "MANUAL"
+                    },
+                    "from": {
+                      "type": "MANUAL"
+                    },
+                    "draft": {
+                      "type": "MANUAL"
+                    },
+                    "subject": {
+                      "type": "MANUAL"
+                    },
+                    "receiver": {
+                      "type": "MANUAL"
+                    },
+                    "reply_to": {
+                      "type": "MANUAL"
+                    },
+                    "body_type": {
+                      "type": "MANUAL"
+                    },
+                    "attachments": {
+                      "type": "MANUAL"
+                    },
+                    "in_reply_to": {
+                      "type": "MANUAL"
+                    },
+                    "sender_name": {
+                      "type": "MANUAL"
+                    }
+                  },
+                  "errorHandlingOptions": {
+                    "retryOnFailure": {
+                      "value": false
+                    },
+                    "continueOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "displayName": "Send Email",
+                "lastUpdatedDate": "2026-12-05T10:36:06.102Z"
+              },
+              "displayName": "Code",
+              "lastUpdatedDate": "2026-12-05T10:36:06.102Z"
+            },
+            "displayName": "Code",
+            "lastUpdatedDate": "2026-12-05T10:36:06.102Z"
+          },
+          "displayName": "Run Query",
+          "lastUpdatedDate": "2026-12-05T10:36:06.102Z"
+        },
+        "lastUpdatedDate": "2026-12-05T10:36:06.101Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "propertySettings": {
+            "timezone": {
+              "type": "MANUAL"
+            },
+            "day_of_the_week": {
+              "type": "MANUAL"
+            },
+            "hour_of_the_day": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.26",
+          "triggerName": "every_week",
+          "input": {
+            "timezone": "Asia/Kolkata",
+            "day_of_the_week": 1,
+            "hour_of_the_day": 10
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "28",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}
